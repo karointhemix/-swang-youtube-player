@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Swang Wide video player</title><style>html,body,#player{width:100%;height:100%;margin:0;border:0;background:#100a19}body{overflow:hidden}</style></head><body><div id="player"></div><script>
+const q=new URLSearchParams(location.search), id=q.get('v')||'', session=q.get('session')||'', rawVolume=Number(q.get('volume')||35);
+function status(value){parent.postMessage({type:'swang-youtube',session,status:value},'*');}
+if(location.protocol!=='https:'||!/^[-\w]{11}$/.test(id)){status('error');}else{
+ window.onYouTubeIframeAPIReady=()=>{new YT.Player('player',{videoId:id,playerVars:{autoplay:1,controls:1,playsinline:1,origin:location.origin},events:{onReady:e=>{e.target.setVolume(Math.max(0,Math.min(100,rawVolume)));status('ready');},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING)status('playing');if(e.data===YT.PlayerState.ENDED)status('ended');},onError:()=>status('error'),onAutoplayBlocked:()=>status('autoplay-blocked')}});};
+ const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=()=>status('error');document.head.append(api);
+ setTimeout(()=>{if(!window.YT||!YT.Player)status('error');},14000);
+}
+</script></body></html>
